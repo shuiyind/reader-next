@@ -93,7 +93,11 @@ check_clean_tree() {
 }
 
 check_gh_auth() {
-  if ! gh auth status >/dev/null 2>&1; then
+  # `gh auth status` can report a stale keyring token even when gh can
+  # still authenticate through another credential source (e.g. a valid
+  # git credential helper entry). Fall back to a real API call so a false
+  # negative does not block the release; if both fail, gh is unusable.
+  if ! gh auth status >/dev/null 2>&1 && ! gh api user >/dev/null 2>&1; then
     echo "GitHub CLI is not authenticated. Run: gh auth login" >&2
     exit 1
   fi
