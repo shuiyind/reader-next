@@ -71,9 +71,19 @@ cd frontend && npm install && npm run dev    # Hot-reload frontend only; keep pr
 cd frontend && npm run build                 # Builds to frontend/dist/
 ```
 
+## Contribution Workflow
+
+- Changes never land on `main` directly: branch -> PR -> merge. Branch names: `feat/xxx`, `fix/xxx`, `chore/xxx`.
+- Commit messages follow Conventional Commits: `<type>(<scope>): <description>`; types: `feat` / `fix` / `docs` / `refactor` / `test` / `chore`.
+- A PR is merged only after the "CI" workflow is green (cargo check/test, frontend test/build, dependency audit).
+- Version numbers move only through release PRs prepared by `scripts/release.sh`; `Cargo.lock` must stay in sync with `Cargo.toml` (Docker builds with `cargo build --locked`).
+
 ## Release Workflow
 
-- Release by pushing the code, creating/pushing the version tag, and confirming the Docker publish workflow has been triggered.
+- Releases use the two-phase `scripts/release.sh` (fork-only; it refuses to run unless the remote resolves to `shuiyind/reader-next`):
+  1. `./scripts/release.sh [vX.Y.Z|--major|--minor|--patch]`: bumps Cargo.toml, Cargo.lock, frontend and tests/e2e versions on branch `chore/release-vX.Y.Z` and opens a draft PR.
+  2. After CI is green and the PR is merged: `git switch main && git pull --ff-only origin main && ./scripts/release.sh --finish vX.Y.Z`: pushes the tag (triggering the Docker publish workflow) and creates the GitHub Release.
+- Do not push version tags or create GitHub Releases by hand; the script is idempotent and safe to re-run.
 - After the Docker publish workflow is queued or running, do not wait for completion by default. Wait only when the user explicitly needs immediate deploy verification or the workflow has recently been unstable.
 - Release notes must summarize the actual service/product changes since the previous release. Inspect the diff, relevant files, and user-facing behavior; do not copy commit messages directly as release details.
 - When writing release notes, call out backend/API/schema/storage changes, frontend behavior changes, deployment or Docker-impacting changes, and known risks or follow-up checks.
