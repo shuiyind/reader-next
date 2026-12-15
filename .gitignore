@@ -1,7 +1,7 @@
 # Environment variables (contains secrets)
 .env
 .env.dev
-AGENTS.local.md
+.env.prod
 
 # Rust build artifacts
 target/
@@ -26,29 +26,24 @@ Thumbs.db
 /dev-storage/
 /storage-docker/
 
+# Build, test and dependency output
 release-assets/
 node_modules/
 playwright-report/
 test-results/
-.superpowers/
-.codegraph/
-.lean-ctx/
-*.bak
 
-# Local agent secrets/context
-AGENTS.local.md
-/storage-docker/
-/dev-storage/
-
-# Local agent tooling
+# Local agent tooling / context
 .agents/
 .claude/
 .codex/
 .trellis/
+.codegraph/
+.superpowers/
 .lean-ctx/
 LEAN-CTX.md
 AGENTS.md.bak
+AGENTS.local.md
+*.bak
 
-# Production environment secrets
-.env.prod
+# Local worktrees
 .worktrees/
