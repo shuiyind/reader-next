@@ -39,14 +39,15 @@ cd frontend && npm run build                 # Builds to frontend/dist/
 - Changes never land on `main` directly: branch -> PR -> merge. Branch names: `feat/xxx`, `fix/xxx`, `chore/xxx`.
 - Commit messages follow Conventional Commits: `<type>(<scope>): <description>`; types: `feat` / `fix` / `docs` / `refactor` / `test` / `chore`.
 - A PR is merged only after the "CI" workflow is green (cargo check/test, frontend test/build, dependency audit).
-- Version numbers move only through release PRs prepared by `scripts/release.sh`; `Cargo.lock` must stay in sync with `Cargo.toml` (Docker builds with `cargo build --locked`).
+- Version numbers move only through release-please Release PRs (see Release Workflow); `Cargo.lock` is bumped together with `Cargo.toml` by release-please (Docker builds with `cargo build --locked`).
 
 ## Release Workflow
 
-- Releases use the two-phase `scripts/release.sh` (fork-only; it refuses to run unless the remote resolves to `shuiyind/reader-next`):
-  1. `./scripts/release.sh [vX.Y.Z|--major|--minor|--patch]`: bumps Cargo.toml, Cargo.lock, frontend and tests/e2e versions on branch `chore/release-vX.Y.Z` and opens a draft PR.
-  2. After CI is green and the PR is merged: `git switch main && git pull --ff-only origin main && ./scripts/release.sh --finish vX.Y.Z`: pushes the tag (triggering the Docker publish workflow) and creates the GitHub Release.
-- Do not push version tags or create GitHub Releases by hand; the script is idempotent and safe to re-run.
+- Releases are automated by release-please (`.github/workflows/release-please.yml`, config `release-please-config.json`, current version in `.release-please-manifest.json`):
+  1. Merge ordinary PRs into `main` with squash merge; the PR title is the commit message and must be a conventional commit (`fix:`/`chore:` → patch, `feat:` → minor, `feat!:`/`BREAKING CHANGE` → major).
+  2. release-please opens or updates a Release PR (`chore(main): release X.Y.Z`) that bumps `Cargo.toml`, `Cargo.lock`, `frontend/package*.json`, `tests/e2e/package*.json` and writes `CHANGELOG.md`.
+  3. Merge the Release PR to publish: release-please tags `vX.Y.Z` and creates the GitHub Release; the `Publish Docker image` workflow builds and pushes the image from that tag.
+- Do not push version tags or create GitHub Releases by hand, and do not edit `.release-please-manifest.json` by hand; the old manual `scripts/release.sh` flow is retired.
 - After the Docker publish workflow is queued or running, do not wait for completion by default. Wait only when the user explicitly needs immediate deploy verification or the workflow has recently been unstable.
 - Release notes must summarize the actual service/product changes since the previous release. Inspect the diff, relevant files, and user-facing behavior; do not copy commit messages directly as release details.
 - When writing release notes, call out backend/API/schema/storage changes, frontend behavior changes, deployment or Docker-impacting changes, and known risks or follow-up checks.
