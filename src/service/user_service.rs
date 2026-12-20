@@ -1329,13 +1329,15 @@ mod tests {
     #[tokio::test]
     async fn concurrent_auth_refreshes_keep_ai_model_permission() {
         let (service, temp_dir) = create_user_service().await;
+        let test_password =
+            std::env::var("TEST_LOGIN_PASSWORD").unwrap_or_else(|_| "test-password".to_string());
 
         let _admin = service
-            .login("admin", "password123", false, Some("invite-test"))
+            .login("admin", &test_password, false, Some("invite-test"))
             .await
             .unwrap();
         let login = service
-            .login("reader1", "password123", false, Some("invite-test"))
+            .login("reader1", &test_password, false, Some("invite-test"))
             .await
             .unwrap();
         let access_token = login["accessToken"].as_str().unwrap().to_string();
