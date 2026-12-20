@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sanitizeReaderHtml } from './sanitizeHtml'
+import { htmlToPlainText, sanitizeReaderHtml } from './sanitizeHtml'
 
 describe('sanitizeReaderHtml', () => {
   it('removes executable markup and event handlers', () => {
@@ -21,5 +21,17 @@ describe('sanitizeReaderHtml', () => {
   it('keeps a conservative reading subset', () => {
     const result = sanitizeReaderHtml('<p>one <strong>two</strong><iframe src="https://evil"></iframe></p>')
     expect(result).toBe('<p>one <strong>two</strong></p>')
+  })
+})
+
+describe('htmlToPlainText', () => {
+  it('keeps words joined across inline tags', () => {
+    expect(htmlToPlainText('key<strong>word</strong>')).toBe('keyword')
+  })
+
+  it('separates blocks, drops script/style and decodes entities once', () => {
+    expect(htmlToPlainText('<p>one</p><p>two<br>three</p><script>x()</script><style>a{}</style>'))
+      .toBe('one two three')
+    expect(htmlToPlainText('a &amp;lt; b')).toBe('a &lt; b')
   })
 })

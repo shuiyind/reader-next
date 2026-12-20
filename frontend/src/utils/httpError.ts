@@ -76,14 +76,13 @@ function decodeHtmlEntities(value: string) {
   // 单遍解码：&amp;lt; 只解一层成 &lt;，不会被链式 replace 再变成 <
   return value.replace(/&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (match, entity: string) => {
     const key = entity.toLowerCase()
-    if (key in HTML_ENTITIES) return HTML_ENTITIES[key]
-    if (key.startsWith('#x')) {
-      const code = Number.parseInt(key.slice(2), 16)
-      return Number.isFinite(code) ? String.fromCodePoint(code) : match
-    }
-    if (key.startsWith('#')) {
-      const code = Number.parseInt(key.slice(1), 10)
-      return Number.isFinite(code) ? String.fromCodePoint(code) : match
+    if (Object.hasOwn(HTML_ENTITIES, key)) return HTML_ENTITIES[key]
+    if (key.startsWith('#x') || key.startsWith('#')) {
+      const code = key.startsWith('#x')
+        ? Number.parseInt(key.slice(2), 16)
+        : Number.parseInt(key.slice(1), 10)
+      // String.fromCodePoint 对 > 0x10FFFF 会抛 RangeError，越界时保留原样
+      return Number.isInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match
     }
     return match
   })

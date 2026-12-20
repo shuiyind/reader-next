@@ -1,5 +1,5 @@
 import type { ReaderBackgroundConfig } from '../../stores/reader'
-import { sanitizeReaderHtml } from '../../utils/sanitizeHtml'
+import { escapeHtmlText, sanitizeReaderHtml } from '../../utils/sanitizeHtml'
 
 export function buildReaderBackgroundStyle(
   themeBody: string,
@@ -53,7 +53,8 @@ export function formatReaderChapterHtml(
 
   if (options.searchQuery && !text.includes('<')) {
     try {
-      const escapedQuery = options.searchQuery.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')
+      // 文本已由 sanitizeReaderHtml 转义（&lt; 等），查询串也要同样转义才能对上，否则搜索 <needle> 有结果却无高亮
+      const escapedQuery = escapeHtmlText(options.searchQuery).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       const regex = new RegExp(`(${escapedQuery})`, 'gi')
       text = text.replace(regex, '<mark class="search-highlight">$1</mark>')
     } catch { /* invalid regex */ }

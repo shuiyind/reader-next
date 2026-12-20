@@ -69,17 +69,44 @@ const ALLOWED_ATTRIBUTES = new Set([
   'width',
 ])
 
+const BLOCK_TAGS = new Set([
+  'address', 'article', 'aside', 'blockquote', 'br', 'dd', 'div', 'dl', 'dt',
+  'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'header', 'hr', 'li', 'main', 'nav', 'ol', 'p', 'pre', 'section', 'table',
+  'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'ul',
+])
+
+const SKIP_TEXT_TAGS = new Set(['script', 'style', 'noscript', 'template'])
+
+function collectPlainText(node: Node, parts: string[]): void {
+  for (const child of Array.from(node.childNodes)) {
+    if (child.nodeType === Node.TEXT_NODE) {
+      parts.push(child.textContent || '')
+      continue
+    }
+    if (child.nodeType !== Node.ELEMENT_NODE) continue
+    const element = child as Element
+    const tag = element.tagName.toLowerCase()
+    if (SKIP_TEXT_TAGS.has(tag)) continue
+    // 只在块级元素/换行处补空格，行内标签不拆词（key<strong>word</strong> → keyword）
+    const isBlock = BLOCK_TAGS.has(tag)
+    if (isBlock) parts.push(' ')
+    collectPlainText(element, parts)
+    if (isBlock) parts.push(' ')
+  }
+}
+
 export function htmlToPlainText(raw: string): string {
   if (!raw) return ''
-  // 用 DOMParser 而不是正则剥标签：一次性解码实体、不残留 <scr<script>ipt> 之类残片
+  // DOMParser 文档没有 browsing context，本身不发请求；再塞 CSP 兜底（img-src 'none'）
   const document = new DOMParser().parseFromString(
-    `<body>${raw.replace(/<(?=[!/a-zA-Z])/g, ' <')}</body>`,
+    '<!doctype html><html><head><meta http-equiv="Content-Security-Policy" ' +
+    'content="default-src \'none\'; img-src \'none\'"></head><body>' + raw + '</body></html>',
     'text/html',
   )
-  for (const node of Array.from(document.body.querySelectorAll('script, style, noscript, template'))) {
-    node.remove()
-  }
-  return (document.body?.textContent || '').replace(/\s+/g, ' ').trim()
+  const parts: string[] = []
+  if (document.body) collectPlainText(document.body, parts)
+  return parts.join('').replace(/\s+/g, ' ').trim()
 }
 
 export function sanitizeReaderHtml(raw: string): string {
@@ -92,7 +119,7 @@ function serializeChildren(node: Node): string {
   let output = ''
   for (const child of Array.from(node.childNodes)) {
     if (child.nodeType === Node.TEXT_NODE) {
-      output += escapeHtml(child.textContent || '')
+      output += escapeHtmlText(child.textContent || '')
       continue
     }
     if (child.nodeType !== Node.ELEMENT_NODE) continue
@@ -144,7 +171,7 @@ function isSafeUrl(value: string): boolean {
   }
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtmlText(value: string): string {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -154,5 +181,5 @@ function escapeHtml(value: string): string {
 }
 
 function escapeAttribute(value: string): string {
-  return escapeHtml(value).replaceAll('`', '&#96;')
+  return escapeHtmlText(value).replaceAll('`', '&#96;')
 }
