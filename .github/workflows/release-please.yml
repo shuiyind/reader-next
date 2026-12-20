@@ -1,0 +1,26 @@
+name: Release Please
+
+# 合并到 main 后由 release-please 自动维护 Release PR：
+#   - 按 conventional commit 算版本号（feat=minor / fix=patch / BREAKING=major）
+#   - 更新 CHANGELOG.md + Cargo.toml/Cargo.lock + 前端与 e2e 的 package*.json 版本
+#   - 合并该 Release PR → 自动打 v* tag + 建 GitHub Release（docker-publish-user.yml 随 v* tag 触发）
+#
+# 用 RELEASE_PLEASE_TOKEN（PAT）而非默认 GITHUB_TOKEN：GITHUB_TOKEN 产生的 push/PR
+# 不会触发其他 workflow，Release PR 会拿不到 CI 的必需检查。
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
