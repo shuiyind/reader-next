@@ -69,6 +69,19 @@ const ALLOWED_ATTRIBUTES = new Set([
   'width',
 ])
 
+export function htmlToPlainText(raw: string): string {
+  if (!raw) return ''
+  // 用 DOMParser 而不是正则剥标签：一次性解码实体、不残留 <scr<script>ipt> 之类残片
+  const document = new DOMParser().parseFromString(
+    `<body>${raw.replace(/<(?=[!/a-zA-Z])/g, ' <')}</body>`,
+    'text/html',
+  )
+  for (const node of Array.from(document.body.querySelectorAll('script, style, noscript, template'))) {
+    node.remove()
+  }
+  return (document.body?.textContent || '').replace(/\s+/g, ' ').trim()
+}
+
 export function sanitizeReaderHtml(raw: string): string {
   if (!raw) return ''
   const document = new DOMParser().parseFromString(`<body>${raw}</body>`, 'text/html')

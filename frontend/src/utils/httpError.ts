@@ -68,16 +68,23 @@ function stripTags(value: string) {
   return value.replace(/<[^>]*>/g, ' ')
 }
 
+const HTML_ENTITIES: Record<string, string> = {
+  nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'",
+}
+
 function decodeHtmlEntities(value: string) {
-  return value
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/&#(\d+);/g, (_match, code) => {
-      const value = Number(code)
-      return Number.isFinite(value) ? String.fromCharCode(value) : ''
-    })
+  // 单遍解码：&amp;lt; 只解一层成 &lt;，不会被链式 replace 再变成 <
+  return value.replace(/&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (match, entity: string) => {
+    const key = entity.toLowerCase()
+    if (key in HTML_ENTITIES) return HTML_ENTITIES[key]
+    if (key.startsWith('#x')) {
+      const code = Number.parseInt(key.slice(2), 16)
+      return Number.isFinite(code) ? String.fromCodePoint(code) : match
+    }
+    if (key.startsWith('#')) {
+      const code = Number.parseInt(key.slice(1), 10)
+      return Number.isFinite(code) ? String.fromCodePoint(code) : match
+    }
+    return match
+  })
 }

@@ -42,6 +42,7 @@ import { getReplaceRules } from '../api/replaceRule'
 import type { Book, BookChapter, Bookmark, ReplaceRule } from '../types'
 import { getBrowserCachedChapter, setBrowserCachedChapter } from '../utils/browserCache'
 import { isLocalTxtBook } from '../utils/localBook'
+import { htmlToPlainText } from '../utils/sanitizeHtml'
 import { saveRecentReadBook } from '../utils/recentBooks'
 import {
   DEFAULT_OPENAI_BASE_URL,
@@ -1554,7 +1555,7 @@ export const useReaderStore = defineStore('reader', () => {
       stopTTS(false)
     }
 
-    const rawText = (text || content.value.replace(/<[^>]+>/g, '')).trim()
+    const rawText = (text || htmlToPlainText(content.value)).trim()
     if (!rawText) return
 
     configureMediaSession(rawText)
@@ -2022,7 +2023,7 @@ const submittedChangeVersion = progressChangeVersion
       chapterIndex: currentIndex.value,
       chapterName: currentChapter.value.title,
       chapterPos: pos,
-      bookText: snippet || content.value.slice(0, 50).replace(/<[^>]+>/g, ''),
+      bookText: snippet || htmlToPlainText(content.value).slice(0, 50),
       time: Date.now(),
       content: '',
     }
