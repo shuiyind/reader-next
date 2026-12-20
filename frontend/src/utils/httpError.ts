@@ -68,16 +68,22 @@ function stripTags(value: string) {
   return value.replace(/<[^>]*>/g, ' ')
 }
 
+const HTML_ENTITIES: Record<string, string> = {
+  nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'",
+}
+
 function decodeHtmlEntities(value: string) {
-  return value
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/&#(\d+);/g, (_match, code) => {
-      const value = Number(code)
-      return Number.isFinite(value) ? String.fromCharCode(value) : ''
-    })
+  // 单遍解码：&amp;lt; 只解一层成 &lt;，不会被链式 replace 再变成 <
+  return value.replace(/&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (match, entity: string) => {
+    const key = entity.toLowerCase()
+    if (Object.hasOwn(HTML_ENTITIES, key)) return HTML_ENTITIES[key]
+    if (key.startsWith('#x') || key.startsWith('#')) {
+      const code = key.startsWith('#x')
+        ? Number.parseInt(key.slice(2), 16)
+        : Number.parseInt(key.slice(1), 10)
+      // String.fromCodePoint 对 > 0x10FFFF 会抛 RangeError，越界时保留原样
+      return Number.isInteger(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match
+    }
+    return match
+  })
 }

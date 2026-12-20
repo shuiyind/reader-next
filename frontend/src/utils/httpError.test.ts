@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { summarizeDisplayError, summarizeHttpErrorBody } from './httpError'
+import { collapseWhitespace, summarizeDisplayError, summarizeHttpErrorBody } from './httpError'
 
 const cloudflareTimeoutHtml = `<!DOCTYPE html>
 <html><head><title>grandy.fun | 524: A timeout occurred</title></head>
@@ -24,5 +24,19 @@ describe('httpError', () => {
     const summary = summarizeDisplayError(`失败：${'网络超时'.repeat(100)}`, 40)
     expect(summary.endsWith('...')).toBe(true)
     expect(summary.length).toBeLessThanOrEqual(43)
+  })
+})
+
+describe('collapseWhitespace entity decoding', () => {
+  it('decodes entities once', () => {
+    expect(collapseWhitespace('a &amp;lt; b')).toBe('a &lt; b')
+  })
+
+  it('leaves unknown and inherited names untouched', () => {
+    expect(collapseWhitespace('&constructor; &unknown;')).toBe('&constructor; &unknown;')
+  })
+
+  it('does not throw on out-of-range code points', () => {
+    expect(collapseWhitespace('&#x110000; &#1114112;')).toBe('&#x110000; &#1114112;')
   })
 })

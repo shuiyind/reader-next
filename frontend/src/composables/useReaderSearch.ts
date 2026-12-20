@@ -1,5 +1,6 @@
 import { computed, nextTick, ref } from 'vue'
 import type { useReaderStore } from '../stores/reader'
+import { htmlToPlainText } from '../utils/sanitizeHtml'
 
 type ReaderStore = ReturnType<typeof useReaderStore>
 
@@ -76,7 +77,7 @@ export function useReaderSearch(store: ReaderStore) {
       bookSearchStatus.value = ''
       return
     }
-    const plainText = (store.displayContent || '').replace(/<[^>]+>/g, '')
+    const plainText = htmlToPlainText(store.displayContent || '')
     searchResults.value = extractSearchResults(
       plainText,
       store.currentIndex,
