@@ -115,7 +115,7 @@ The production compose file requires `.env.prod`, uses a persistent host directo
 4. Merge the Release PR. release-please tags `vX.Y.Z` and creates the GitHub Release, which triggers `.github/workflows/docker-publish-user.yml`.
 5. The workflow builds `amd64` and `arm64` natively, then creates a multi-arch manifest.
 
-Verify the published image once the tag exists:
+Wait until the `Publish Docker image` workflow run for the `vX.Y.Z` tag has completed successfully, then verify the published image:
 
 ```bash
 read -r -p 'Release tag (vX.Y.Z): ' release_tag

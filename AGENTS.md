@@ -44,7 +44,7 @@ cd frontend && npm run build                 # Builds to frontend/dist/
 ## Release Workflow
 
 - Releases are automated by release-please (`.github/workflows/release-please.yml`, config `release-please-config.json`, current version in `.release-please-manifest.json`):
-  1. Merge ordinary PRs into `main` with squash merge; the PR title is the commit message and must be a conventional commit (`fix:`/`chore:` → patch, `feat:` → minor, `feat!:`/`BREAKING CHANGE` → major).
+  1. Merge ordinary PRs into `main` with squash merge; the PR title is the commit message and must be a conventional commit. Bump: `feat:` → minor, `fix:` → patch (other visible types like `docs:`/`refactor:`/`perf:`/`build:`/`revert:` also → patch), `feat!:`/`BREAKING CHANGE` → major. `chore:`/`ci:`/`test:`/`style:` are hidden in `changelog-sections`, so a merge containing only those types leaves the changelog empty and opens no Release PR.
   2. release-please opens or updates a Release PR (`chore(main): release X.Y.Z`) that bumps `Cargo.toml`, `Cargo.lock`, `frontend/package*.json`, `tests/e2e/package*.json` and writes `CHANGELOG.md`.
   3. Merge the Release PR to publish: release-please tags `vX.Y.Z` and creates the GitHub Release; the `Publish Docker image` workflow builds and pushes the image from that tag.
 - Do not push version tags or create GitHub Releases by hand, and do not edit `.release-please-manifest.json` by hand; the old manual `scripts/release.sh` flow is retired.
