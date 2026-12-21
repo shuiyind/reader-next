@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.32](https://github.com/shuiyind/reader-next/compare/v1.0.31...v1.0.32) (2026-12-21)
+
+
+### 问题修复
+
+* **deps:** 用 npm overrides 修复 Dependabot 无法自动修的安全告警 ([#33](https://github.com/shuiyind/reader-next/issues/33)) ([6494314](https://github.com/shuiyind/reader-next/commit/64943146b5c578bb968ce5ece2c0a794c05b4aab))
+* **frontend:** 用 DOMParser 与单遍解码修掉 6 条 CodeQL 前端告警 ([#35](https://github.com/shuiyind/reader-next/issues/35)) ([b7c7929](https://github.com/shuiyind/reader-next/commit/b7c79291cc7da99787a33659c915dd6dee90bc7e))
+* **release:** fall back to gh api user when auth status is stale ([#18](https://github.com/shuiyind/reader-next/issues/18)) ([b668b20](https://github.com/shuiyind/reader-next/commit/b668b20bf3d8e1aa2ae0d1ede11ef5b8182ca5a0))
+
+
+### 文档
+
+* **agents:** strip upstream tooling blocks and personal paths from AGENTS.md ([#20](https://github.com/shuiyind/reader-next/issues/20)) ([a9decfc](https://github.com/shuiyind/reader-next/commit/a9decfc1d6ceb1b458c5058fdf355adb2727c482))
+* align README with v1.0.31 and fix stale repo links ([#17](https://github.com/shuiyind/reader-next/issues/17)) ([6cdedd0](https://github.com/shuiyind/reader-next/commit/6cdedd0f3544345c6e7a97805e6aeb0903a9df1a))
+
 ## v1.0.31 - 2026-12-14
 
 - 依赖安全修复：serde_json 升级到 1.0.157，修复 RUSTSEC-2026-0649、RUSTSEC-2026-0650、RUSTSEC-2026-0659。
@@ -88,5 +103,3 @@
 - 阅读设置迁移更稳：字体、行高、段距、页面宽度、滚动速度、AI 面板宽度/字号等数值会做 finite/min 校验，旧配置或坏数据不会把设置写成非法值。
 - 朗读设置迁移更稳：provider、OpenAI source、音频格式、请求模式和语速/音调/停止时间会回退到合法默认值。
 - 设置抽屉把“服务端版本更新”和“浏览器前端缓存更新”拆开显示：服务端更新提示为“需手动部署”，前端缓存更新只负责刷新浏览器资源，不再让这两个概念混在一起。
-
-
