@@ -110,27 +110,17 @@ The production compose file requires `.env.prod`, uses a persistent host directo
 ## Release flow
 
 1. Verify changes locally.
-2. Bump versions and create a tag through the release helper:
+2. Merge pull requests into `main` with squash merge; the PR title must be a conventional commit (`fix: ...`, `feat: ...`, `feat!: ...`), because release-please derives the version bump from it.
+3. release-please then opens or updates the Release PR (`chore(main): release X.Y.Z`), which bumps `Cargo.toml`, `Cargo.lock`, `frontend/package*.json`, `tests/e2e/package*.json` and updates `CHANGELOG.md`.
+4. Merge the Release PR. release-please tags `vX.Y.Z` and creates the GitHub Release, which triggers `.github/workflows/docker-publish-user.yml`.
+5. The workflow builds `amd64` and `arm64` natively, then creates a multi-arch manifest.
 
-```bash
-./scripts/release.sh --patch
-```
-
-3. Pushing the `vX.Y.Z` tag triggers `.github/workflows/docker-publish-user.yml`.
-4. The workflow builds `amd64` and `arm64` natively, then creates a multi-arch manifest.
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:2a61496851079bc91f618dbcdae0274dfea9b357e714881bac63858642ea697a -->
-
-Verify the published image using the version tag printed on the release helper's `Release completed:` line:
+Wait until the `Publish Docker image` workflow run for the `vX.Y.Z` tag has completed successfully, then verify the published image:
 
 ```bash
 read -r -p 'Release tag (vX.Y.Z): ' release_tag
-docker buildx imagetools inspect "ghcr.io/shuiyind/reader-next:${release_tag:?Enter the tag printed by the release helper}"
+docker buildx imagetools inspect "ghcr.io/shuiyind/reader-next:${release_tag:?Enter the release tag}"
 ```
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ## Manual image test
 

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "packages": {
+    ".": {
+      "release-type": "rust",
+      "package-name": "reader-next",
+      "include-component-in-tag": false,
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        { "type": "json", "path": "frontend/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "frontend/package-lock.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "frontend/package-lock.json", "jsonpath": "$.packages[''].version" },
+        { "type": "json", "path": "tests/e2e/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "tests/e2e/package-lock.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "tests/e2e/package-lock.json", "jsonpath": "$.packages[''].version" }
+      ],
+      "changelog-sections": [
+        { "type": "feat", "section": "新功能" },
+        { "type": "fix", "section": "问题修复" },
+        { "type": "perf", "section": "性能优化" },
+        { "type": "refactor", "section": "重构" },
+        { "type": "docs", "section": "文档" },
+        { "type": "build", "section": "构建" },
+        { "type": "ci", "section": "CI", "hidden": true },
+        { "type": "test", "section": "测试", "hidden": true },
+        { "type": "chore", "section": "杂项", "hidden": true },
+        { "type": "style", "section": "格式", "hidden": true },
+        { "type": "revert", "section": "回滚" }
+      ]
+    }
+  }
+}
